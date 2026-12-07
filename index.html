@@ -19,10 +19,10 @@
     <nav aria-label="Sections">
       <a href="#abstract">Abstract</a>
       <a href="#overview">Overview</a>
-      <a href="#demo">Demo</a>
       <a href="#method">Method</a>
       <a href="#chery-sql">Chery-SQL</a>
       <a href="#results">Results</a>
+      <a href="#salesflow">SalesFlow</a>
       <a href="#citation">Citation</a>
     </nav>
   </div>
@@ -36,7 +36,7 @@
     <div class="actions">
       <a class="button primary" href="https://github.com/chery-nextai/PROVE">GitHub</a>
       <a class="button" href="#overview">Watch the overview</a>
-      <a class="button" href="https://github.com/chery-nextai/PROVE/tree/main/docs/paper">Paper information</a>
+      <span class="button pending" aria-label="arXiv preprint coming soon">arXiv · Coming soon</span>
     </div>
   </section>
 
@@ -47,18 +47,11 @@
 
   <section id="overview" class="wrap section" aria-labelledby="overview-title">
     <h2 id="overview-title">Overview</h2>
-    <p class="lede">From executable but incorrect SQL to evidence-guided repair and human-reviewed gold SQL. Follow the paper’s motivation, method, Chery-SQL, experiments, and two offline SalesFlow cases.</p>
+    <p class="lede">PROVE turns question requirements and database evidence into better SQL. Chery-SQL provides human-reviewed gold SQL to evaluate those repairs. Together, they address errors in both generated queries and benchmark annotations.</p>
     <video id="overview-video" controls playsinline preload="metadata" poster="assets/overview-poster.jpg" aria-label="Full paper overview with English narration and synchronized captions"><source src="assets/overview.mp4" type="video/mp4"><track kind="captions" src="assets/overview.vtt" srclang="en" label="English"><a href="assets/overview.mp4">Download the paper overview</a></video>
     <div class="video-chapters" aria-label="Overview video chapters"></div>
     <p class="links"><a href="overview.md">Read the transcript</a><a href="assets/overview.mp4">Download the video</a></p>
     <details><summary>Explore the overview diagram</summary><figure class="artwork"><img src="assets/prove-concept.png" alt="The PROVE evidence and repair loop alongside the Chery-SQL gold review process." width="2880" height="2288" loading="lazy"></figure></details>
-  </section>
-
-  <section id="demo" class="wrap section" aria-labelledby="demo-title">
-    <h2 id="demo-title">Why SQL repair matters</h2>
-    <p class="lede">One Spider query runs successfully and returns 14 students. Follow the evidence to see why restoring all 16 takes two linked SQL changes.</p>
-    <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="PROVE case demonstration with English narration and captions"><source src="assets/demo.mp4" type="video/mp4"><a href="assets/demo.mp4">Download the demonstration</a></video>
-    <p class="links"><a href="https://github.com/chery-nextai/PROVE/tree/main/trajectories/spider_885">Recorded case</a><a href="https://github.com/chery-nextai/PROVE#quickstart">Run the offline demo</a></p>
   </section>
 
   <section id="method" class="wrap section" aria-labelledby="method-title">
@@ -86,10 +79,45 @@
     <p>PROVE with the 27B repair model improves execution accuracy across all five Spider-family datasets and all three BIRD Mini-Dev dialects. The 9B and 14B models improve Spider-family results and reduce accuracy on the BIRD dialects.</p>
     <figure class="artwork"><a href="assets/generalization.png"><img src="assets/generalization.png" alt="Execution accuracy for three repair models across five Spider-family datasets and three BIRD Mini-Dev dialects." loading="lazy"></a></figure>
     <details>
-      <summary>Evidence, call budgets, and the SalesFlow cases</summary>
-      <p>Removing on-demand probes lowers execution accuracy on both main benchmarks. Raising call limits does not consistently improve it. In two offline SalesFlow cases, PROVE corrected a missed cancellation filter and a query that counted customers instead of appointments.</p>
+      <summary>Evidence and call budgets</summary>
+      <p>Removing on-demand probes lowers execution accuracy on both main benchmarks. Raising call limits does not consistently improve it.</p>
       <p class="links"><a href="https://github.com/chery-nextai/PROVE#results">Full results and ablations</a><a href="https://github.com/chery-nextai/PROVE/tree/main/experiments">Experiment guides</a></p>
     </details>
+  </section>
+
+  <section id="salesflow" class="wrap section" aria-labelledby="salesflow-title">
+    <p class="eyebrow">SQL repair for business queries</p>
+    <h2 id="salesflow-title">SalesFlow</h2>
+    <p class="lede">SalesFlow is our production automotive sales assistant. Its Data Agent answers questions over CRM data, using a metric catalog and schema graph to generate SQL. In two offline cases, PROVE corrected semantic errors missed by its existing execution and result checks.</p>
+
+    <div class="integration" aria-label="Offline repair runs after SQL generation and before answer construction">
+      <div class="integration-node"><span class="step-label">SalesFlow Data Agent</span><strong>Generate SQL</strong><span>Question + metric catalog + schema graph</span></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="integration-node repair-node"><span class="step-label">PROVE · offline validation</span><strong>Investigate and repair</strong><span>Business definitions + schema + database evidence</span></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="integration-node"><span class="step-label">SalesFlow</span><strong>Construct the answer</strong><span>Answer assembly and replanning</span></div>
+    </div>
+
+    <div class="business-cases">
+      <article class="business-case">
+        <span class="step-label">01 · Missing business condition</span>
+        <h3>Exclude canceled appointments</h3>
+        <p class="business-question">“How many test-drive appointments were scheduled in May?”</p>
+        <dl><dt>Required</dt><dd>Count appointments by scheduled time and exclude cancellations.</dd><dt>Generated SQL</dt><dd>The appointment type and time conditions were correct, but canceled appointments were included.</dd></dl>
+        <div class="sql-change"><span>PROVE adds the missing predicate</span><code>AND schedule_status != 4</code></div>
+        <p class="case-preserved">Status 4 denotes cancellation. The appointment-type and time conditions are preserved.</p>
+      </article>
+      <article class="business-case">
+        <span class="step-label">02 · Wrong counting unit</span>
+        <h3>Count appointments, not customers</h3>
+        <p class="business-question">“What was January’s lead-to-appointment rate?”</p>
+        <dl><dt>Required</dt><dd>Divide appointment count by lead count, counting every appointment separately.</dd><dt>Generated SQL</dt><dd><code>COUNT(DISTINCT customer_id)</code> counts repeated appointments for the same customer only once, underestimating the rate.</dd></dl>
+        <div class="sql-change"><span>PROVE corrects the numerator</span><div><s>Distinct customers</s><span aria-hidden="true"> → </span><strong>Appointment records</strong></div></div>
+        <p class="case-preserved">The time and status conditions and the lead-count denominator are preserved.</p>
+      </article>
+    </div>
+    <p class="scope-note">The evaluation covers two offline cases. An online integration would need to enforce SalesFlow’s data scope, read-only controls, and resource limits.</p>
+    <p class="links"><a href="https://github.com/chery-nextai/PROVE/tree/main/experiments/case_studies">Case study guide</a><a href="https://github.com/chery-nextai/PROVE#quickstart">Try PROVE</a></p>
   </section>
 
   <section id="citation" class="wrap section citation" aria-labelledby="citation-title">

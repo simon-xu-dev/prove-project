@@ -22,36 +22,36 @@ const overviewChapters = [
     "seconds": 0.0
   },
   {
-    "title": "The motivating case",
+    "title": "Motivation case",
     "seconds": 12.583333333333334
   },
   {
     "title": "Method",
-    "seconds": 34.958333333333336
+    "seconds": 53.958333333333336
   },
   {
     "title": "Chery-SQL",
-    "seconds": 67.95833333333333
+    "seconds": 86.95833333333333
   },
   {
     "title": "Performance",
-    "seconds": 106.33333333333333
+    "seconds": 125.33333333333333
   },
   {
     "title": "Generalization",
-    "seconds": 147.04166666666666
+    "seconds": 166.04166666666666
   },
   {
     "title": "Ablation and resources",
-    "seconds": 167.25
+    "seconds": 186.25
   },
   {
     "title": "SalesFlow",
-    "seconds": 182.91666666666666
+    "seconds": 201.91666666666666
   },
   {
     "title": "Explore PROVE",
-    "seconds": 204.25
+    "seconds": 223.25
   }
 ];
 const overviewVideo = document.querySelector('#overview-video');
@@ -74,4 +74,16 @@ for (const chapter of overviewChapters) {
     }
   });
   chapterList.append(button);
+}
+
+// Count each production page load once. README badges use only the read endpoint.
+// Do not count localhost previews or embedded method pages.
+if (location.hostname === 'simon-xu-dev.github.io'
+    && /^\/prove-project\/(?:index\.html)?$/.test(location.pathname)) {
+  fetch('https://countapi.mileshilliard.com/api/v1/hit/chery_nextai_prove_project_page_views', {
+    cache: 'no-store',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    keepalive: true
+  }).catch(() => { /* Counter availability never blocks the project page. */ });
 }

@@ -6,86 +6,92 @@ A SQL query can run successfully and still answer the wrong question.
 00:00:04.583 --> 00:00:12.583
 PROVE progressively repairs generated SQL using question requirements and verifiable database evidence.
 
-00:00:12.583 --> 00:00:18.042
-In this Spider example, the question asks for every high schooler and their number of friends.
+00:00:12.583 --> 00:00:19.042
+This query runs successfully. But the question asks for each high schooler, and two students are missing.
 
-00:00:18.042 --> 00:00:23.000
-The query returns fourteen students. A database probe finds sixteen.
+00:00:19.042 --> 00:00:25.458
+PROVE starts with one requirement: one row per student. A database probe finds sixteen students.
 
-00:00:23.000 --> 00:00:30.208
-Two students have no friends. Restoring their rows takes a left join and a count that excludes null friend keys.
+00:00:25.458 --> 00:00:31.417
+The missing students are John and Brittany. Both have no friends, so the inner join leaves them out.
 
-00:00:30.208 --> 00:00:34.958
-Changing the join alone would still give each missing student one friend.
+00:00:31.417 --> 00:00:37.667
+What if we only change the join? Their rows come back, but count-star reports one friend for each.
 
-00:00:34.958 --> 00:00:40.625
+00:00:37.667 --> 00:00:45.917
+PROVE changes the join and the count together. Counting non-null friend keys gives both students the correct count of zero.
+
+00:00:45.917 --> 00:00:53.958
+The review checks that the repair meets the question requirements. All sixteen students appear, and the other fourteen counts stay the same.
+
+00:00:53.958 --> 00:00:59.625
 Task Grounding extracts requirements without seeing the generated SQL or the schema.
 
-00:00:40.625 --> 00:00:48.333
+00:00:59.625 --> 00:01:07.333
 The proposal stage checks the current SQL, reads execution feedback, and requests database probes when needed.
 
-00:00:48.333 --> 00:00:54.792
+00:01:07.333 --> 00:01:13.792
 SQL Proposal Review checks the complete repair against the requirements and collected evidence.
 
-00:00:54.792 --> 00:01:00.875
+00:01:13.792 --> 00:01:19.875
 Only proposals that pass programmatic checks and semantic review update the current SQL.
 
-00:01:00.875 --> 00:01:07.958
+00:01:19.875 --> 00:01:26.958
 Further repair returns to the proposal stage, sharing the same per-question model and database call budgets.
 
-00:01:07.958 --> 00:01:12.792
+00:01:26.958 --> 00:01:31.792
 The official and T S SQL gold queries miss the same two students.
 
-00:01:12.792 --> 00:01:20.917
+00:01:31.792 --> 00:01:39.917
 A correct repair can therefore be marked wrong. Chery-SQL provides human-reviewed gold SQL and review records.
 
-00:01:20.917 --> 00:01:30.875
+00:01:39.917 --> 00:01:49.875
 First, anonymous model review checks SQL using the question, schema, and execution observations. Query sources and PROVE traces are hidden.
 
-00:01:30.875 --> 00:01:39.000
+00:01:49.875 --> 00:01:58.000
 Human reviewers then examine every question, with access to SQL sources, execution comparisons, and PROVE traces.
 
-00:01:39.000 --> 00:01:46.333
+00:01:58.000 --> 00:02:05.333
 They decide whether to keep a query or write a correction. The original questions and databases stay unchanged.
 
-00:01:46.333 --> 00:01:53.792
+00:02:05.333 --> 00:02:12.792
 Using the same generated SQL, we compare PROVE with MapleDoctor, P V SQL, and Self-Refine.
 
-00:01:53.792 --> 00:02:02.917
+00:02:12.792 --> 00:02:21.917
 With Qwen three point eight, twenty-seven B, Spider accuracy rises from eighty-one point nine one to eighty-eight point three zero percent.
 
-00:02:02.917 --> 00:02:12.500
+00:02:21.917 --> 00:02:31.500
 On BIRD SQLite, it rises from fifty-three point six to sixty-one point eight percent. Both comparisons use Chery-SQL gold.
 
-00:02:12.500 --> 00:02:21.875
+00:02:31.500 --> 00:02:40.875
 With official gold, DeepEye-SQL plus PROVE reaches sixty-one point four percent, alongside the best published baseline listed in the paper.
 
-00:02:21.875 --> 00:02:27.042
+00:02:40.875 --> 00:02:46.042
 This is a comparison across different generation models, prompts, and resources.
 
-00:02:27.042 --> 00:02:33.875
+00:02:46.042 --> 00:02:52.875
 The twenty-seven B repair model improves all five Spider-family datasets and all three BIRD dialects.
 
-00:02:33.875 --> 00:02:40.833
+00:02:52.875 --> 00:02:59.833
 Smaller nine B and fourteen B models improve Spider-family results, but reduce accuracy on BIRD.
 
-00:02:40.833 --> 00:02:47.250
+00:02:59.833 --> 00:03:06.250
 The evidence supports transfer across benchmarks, with a clear limitation for smaller repair models.
 
-00:02:47.250 --> 00:02:55.833
+00:03:06.250 --> 00:03:14.833
 Ablations test Task Grounding and verifiable evidence. Removing on-demand probes lowers accuracy on both main benchmarks.
 
-00:02:55.833 --> 00:03:02.917
+00:03:14.833 --> 00:03:21.917
 The paper also measures calls and latency. Raising the call limits does not consistently improve accuracy.
 
-00:03:02.917 --> 00:03:10.417
+00:03:21.917 --> 00:03:29.417
 SalesFlow is a production automotive sales assistant. We validate PROVE offline on two of its generated queries.
 
-00:03:10.417 --> 00:03:17.083
+00:03:29.417 --> 00:03:36.083
 One repair excludes canceled appointments. The other counts appointment records instead of distinct customers.
 
-00:03:17.083 --> 00:03:24.250
+00:03:36.083 --> 00:03:43.250
 Both queries had executed successfully. The repairs make their answers follow the approved business definitions.
 
-00:03:24.250 --> 00:03:30.792
+00:03:43.250 --> 00:03:49.792
 Explore the repair loop, inspect Chery-SQL, and reproduce the experiments with the released code.
