@@ -8,6 +8,7 @@
 <meta property="og:description" content="Explore the repair workflow, Chery-SQL, and the research results.">
 <meta property="og:type" content="website">
 <title>PROVE | Progressive Repair of Text-to-SQL</title>
+<link rel="icon" href="assets/prove-nextai-logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 </head>
@@ -16,6 +17,7 @@
   <div class="nav-wrap">
     <a class="home" href="#top">PROVE</a>
     <nav aria-label="Sections">
+      <a href="#abstract">Abstract</a>
       <a href="#overview">Overview</a>
       <a href="#demo">Demo</a>
       <a href="#method">Method</a>
@@ -33,15 +35,23 @@
     <p class="affiliation"><a href="https://github.com/chery-nextai">NEXTAI Research Institute</a>, <a href="https://www.chery.cn/">Chery Group</a></p>
     <div class="actions">
       <a class="button primary" href="https://github.com/chery-nextai/PROVE">GitHub</a>
-      <a class="button" href="#demo">Watch the demo</a>
+      <a class="button" href="#overview">Watch the overview</a>
       <a class="button" href="https://github.com/chery-nextai/PROVE/tree/main/docs/paper">Paper information</a>
     </div>
   </section>
 
+  <section id="abstract" class="wrap section abstract" aria-labelledby="abstract-title">
+    <h2 id="abstract-title">Abstract</h2>
+    <p>Large language models (LLMs) have substantially improved the accuracy of text-to-SQL translation, yet state-of-the-art systems still produce SQL queries that fail to meet question requirements despite successful execution. To address this issue, we propose PROVE, a progressive, evidence-guided framework that repairs candidate SQL produced by these systems, using verifiable evidence queried on demand from the database. Specifically, PROVE first extracts the requirements from the question without access to the candidate SQL or database schema, then uses the schema and execution feedback to check the candidate SQL against these requirements. Next, PROVE queries the database for evidence, generates repairs accordingly, and accepts only those that pass programmatic checks and a semantic consistency review. This cycle repeats only when further repair is needed and the per-question budgets for LLM and database calls allow it. We evaluate PROVE on Spider, three of its variants, CSpider, and the latest BIRD Mini-Dev in three SQL dialects, with candidates from DAIL-SQL and DeepEye-SQL, two leading open-source text-to-SQL systems on Spider and BIRD, respectively. Given annotation errors in official gold SQL, we construct and release Chery-SQL, human-reviewed gold SQL for these benchmarks. With Qwen3.8 27B in non-thinking mode, PROVE improves execution accuracy on these candidates by 5.42–17.57 percentage points in the Spider family, including CSpider, and by 6.20–8.20 percentage points in the three SQL dialects of BIRD Mini-Dev. We also examine two offline repair cases from SalesFlow, a production automotive sales assistant. The code and Chery-SQL are available at <a href="https://github.com/chery-nextai/PROVE">https://github.com/chery-nextai/PROVE</a>.</p>
+  </section>
+
   <section id="overview" class="wrap section" aria-labelledby="overview-title">
     <h2 id="overview-title">Overview</h2>
-    <p class="lede">A generated SQL query can execute successfully while leaving out part of the answer. PROVE first identifies what the question requires, then uses on-demand database evidence to repair the query and review the complete change.</p>
-    <figure class="artwork"><img src="assets/prove-concept.png" alt="Illustration of the PROVE evidence and repair loop alongside the Chery-SQL gold review process." width="2880" height="2288"></figure>
+    <p class="lede">From executable but incorrect SQL to evidence-guided repair and human-reviewed gold SQL. Follow the paper’s motivation, method, Chery-SQL, experiments, and two offline SalesFlow cases.</p>
+    <video id="overview-video" controls playsinline preload="metadata" poster="assets/overview-poster.jpg" aria-label="Full paper overview with English narration and synchronized captions"><source src="assets/overview.mp4" type="video/mp4"><track kind="captions" src="assets/overview.vtt" srclang="en" label="English"><a href="assets/overview.mp4">Download the paper overview</a></video>
+    <div class="video-chapters" aria-label="Overview video chapters"></div>
+    <p class="links"><a href="overview.md">Read the transcript</a><a href="assets/overview.mp4">Download the video</a></p>
+    <details><summary>Explore the overview diagram</summary><figure class="artwork"><img src="assets/prove-concept.png" alt="The PROVE evidence and repair loop alongside the Chery-SQL gold review process." width="2880" height="2288" loading="lazy"></figure></details>
   </section>
 
   <section id="demo" class="wrap section" aria-labelledby="demo-title">
@@ -53,14 +63,14 @@
 
   <section id="method" class="wrap section" aria-labelledby="method-title">
     <h2 id="method-title">Method</h2>
-    <p class="lede">The question sets the requirements. Database observations guide the proposal. Programmatic checks and semantic review decide which changes to accept.</p>
+    <p class="lede">Task Grounding extracts question requirements before seeing the generated SQL or schema. Progressive Evidence-Guided Proposal gathers observations and proposes repairs. SQL Proposal Review checks the complete change before any update. Further repair shares the same per-question call budgets.</p>
     <figure class="artwork"><a href="method.html"><img src="assets/method-explainer-preview.png" alt="Task Grounding, Progressive Evidence-Guided Proposal, SQL Proposal Review, and the arrow returning to proposal when further repair is needed." loading="lazy"></a></figure>
     <p class="links"><a href="method.html">Explore the repair loop</a><a href="https://github.com/chery-nextai/PROVE/blob/main/docs/method.md">Implementation</a></p>
   </section>
 
   <section id="chery-sql" class="wrap section" aria-labelledby="chery-title">
     <h2 id="chery-title">Chery-SQL</h2>
-    <p class="lede">Chery-SQL provides human-reviewed gold SQL for five Spider-family datasets and three BIRD Mini-Dev dialects. Anonymous model review informs the process. Human reviewers make the final decision to retain or correct the gold SQL.</p>
+    <p class="lede">Chery-SQL provides human-reviewed gold SQL for five Spider-family datasets and three BIRD Mini-Dev dialects. Anonymous model review informs the process. Human reviewers examine every question and decide whether to retain or correct the gold SQL. They can consult query sources, execution comparisons, and PROVE traces. The original questions and databases are preserved.</p>
     <figure class="artwork"><img src="assets/chery-sql-review.png" alt="SQL and execution evidence pass through anonymous model review and human review to produce gold SQL and review records." loading="lazy"></figure>
     <p class="links"><a href="https://github.com/chery-nextai/PROVE/tree/main/evaluation/gold_sql/chery_sql">Browse gold SQL</a><a href="https://github.com/chery-nextai/PROVE/blob/main/docs/chery-sql-overview.md">Datasets and examples</a></p>
   </section>

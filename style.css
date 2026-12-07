@@ -52,3 +52,10 @@ pre { padding: 15px; margin: 0; background: var(--panel); border-radius: 6px; wh
   .hero br { display: none }
   body { font-size: 16px }
 }
+
+.abstract p { max-width: none; text-align: left; font-size: 16px; line-height: 1.75 }
+.video-chapters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px }
+.video-chapters button { border: 1px solid var(--rule); border-radius: 5px; background: var(--panel); padding: 5px 9px; font: 14px/1.4 Arial,sans-serif; color: var(--accent); cursor: pointer }
+.video-chapters button:hover { background: #dcebe1 }
+.video-chapters time { font-variant-numeric: tabular-nums; margin-right: 6px; font-weight: 700 }
+#overview-video { aspect-ratio: 16 / 9 }
