@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PROVE progressively repairs generated SQL using question requirements and on-demand, verifiable database evidence.">
+<meta property="og:title" content="PROVE | Progressive Repair of Text-to-SQL">
+<meta property="og:description" content="Explore the repair workflow, Chery-SQL, and the research results.">
+<meta property="og:type" content="website">
+<title>PROVE | Progressive Repair of Text-to-SQL</title>
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav-wrap">
+    <a class="home" href="#top">PROVE</a>
+    <nav aria-label="Sections">
+      <a href="#overview">Overview</a>
+      <a href="#demo">Demo</a>
+      <a href="#method">Method</a>
+      <a href="#chery-sql">Chery-SQL</a>
+      <a href="#results">Results</a>
+      <a href="#citation">Citation</a>
+    </nav>
+  </div>
+</header>
+<main id="top">
+  <section class="hero wrap" aria-labelledby="title">
+    <img class="wordmark" src="assets/prove-nextai-logo.svg" alt="PROVE and CHERY NEXTAI" width="2400" height="320">
+    <h1 id="title">Progressive Repair of Text-to-SQL<br> with On-Demand, Verifiable Evidence</h1>
+    <p class="authors"><a href="https://github.com/simon-xu-dev">Weifeng Xu</a> · <a href="https://github.com/chery-nextai">Shiqi Fan</a> · <a href="https://github.com/chery-nextai">Hai Liu</a> · <a href="https://github.com/chery-nextai">Hanling Yi</a> · <a href="https://github.com/chery-nextai">Changwang Zhang</a> · <a href="https://github.com/chery-nextai">Chuang Dai</a></p>
+    <p class="affiliation"><a href="https://github.com/chery-nextai">NEXTAI Research Institute</a>, <a href="https://www.chery.cn/">Chery Group</a></p>
+    <div class="actions">
+      <a class="button primary" href="https://github.com/chery-nextai/PROVE">GitHub</a>
+      <a class="button" href="#demo">Watch the demo</a>
+      <a class="button" href="https://github.com/chery-nextai/PROVE/tree/main/docs/paper">Paper information</a>
+    </div>
+  </section>
+
+  <section id="overview" class="wrap section" aria-labelledby="overview-title">
+    <h2 id="overview-title">Overview</h2>
+    <p class="lede">A generated SQL query can execute successfully while leaving out part of the answer. PROVE first identifies what the question requires, then uses on-demand database evidence to repair the query and review the complete change.</p>
+    <figure class="artwork"><img src="assets/prove-concept.png" alt="Illustration of the PROVE evidence and repair loop alongside the Chery-SQL gold review process." width="2880" height="2288"></figure>
+  </section>
+
+  <section id="demo" class="wrap section" aria-labelledby="demo-title">
+    <h2 id="demo-title">Why SQL repair matters</h2>
+    <p class="lede">One Spider query runs successfully and returns 14 students. Follow the evidence to see why restoring all 16 takes two linked SQL changes.</p>
+    <video controls playsinline preload="metadata" poster="assets/demo-poster.jpg" aria-label="PROVE case demonstration with English narration and captions"><source src="assets/demo.mp4" type="video/mp4"><a href="assets/demo.mp4">Download the demonstration</a></video>
+    <p class="links"><a href="https://github.com/chery-nextai/PROVE/tree/main/trajectories/spider_885">Recorded case</a><a href="https://github.com/chery-nextai/PROVE#quickstart">Run the offline demo</a></p>
+  </section>
+
+  <section id="method" class="wrap section" aria-labelledby="method-title">
+    <h2 id="method-title">Method</h2>
+    <p class="lede">The question sets the requirements. Database observations guide the proposal. Programmatic checks and semantic review decide which changes to accept.</p>
+    <figure class="artwork"><a href="method.html"><img src="assets/method-explainer-preview.png" alt="Task Grounding, Progressive Evidence-Guided Proposal, SQL Proposal Review, and the arrow returning to proposal when further repair is needed." loading="lazy"></a></figure>
+    <p class="links"><a href="method.html">Explore the repair loop</a><a href="https://github.com/chery-nextai/PROVE/blob/main/docs/method.md">Implementation</a></p>
+  </section>
+
+  <section id="chery-sql" class="wrap section" aria-labelledby="chery-title">
+    <h2 id="chery-title">Chery-SQL</h2>
+    <p class="lede">Chery-SQL provides human-reviewed gold SQL for five Spider-family datasets and three BIRD Mini-Dev dialects. Anonymous model review informs the process. Human reviewers make the final decision to retain or correct the gold SQL.</p>
+    <figure class="artwork"><img src="assets/chery-sql-review.png" alt="SQL and execution evidence pass through anonymous model review and human review to produce gold SQL and review records." loading="lazy"></figure>
+    <p class="links"><a href="https://github.com/chery-nextai/PROVE/tree/main/evaluation/gold_sql/chery_sql">Browse gold SQL</a><a href="https://github.com/chery-nextai/PROVE/blob/main/docs/chery-sql-overview.md">Datasets and examples</a></p>
+  </section>
+
+  <section id="results" class="wrap section" aria-labelledby="results-title">
+    <h2 id="results-title">Results</h2>
+    <p class="lede">We compare repair methods on the same candidate SQL, then test whether gains hold across datasets, languages, SQL dialects, and repair models.</p>
+    <h3>Performance</h3>
+    <p>With Qwen3.8 27B, PROVE raises execution accuracy from <strong>81.91% to 88.30%</strong> on Spider dev and from <strong>53.60% to 61.80%</strong> on BIRD Mini-Dev SQLite under Chery-SQL.</p>
+    <figure class="artwork"><a href="assets/repair-performance.png"><img src="assets/repair-performance.png" alt="Controlled repair comparisons with Chery-SQL and a separate comparison with four published BIRD fixed-prompt baselines using official gold SQL." loading="lazy"></a></figure>
+    <p>Under official gold SQL on BIRD Mini-Dev SQLite, DeepEye-SQL with PROVE reaches <strong>61.40%</strong>. The highest of the four published fixed-prompt baselines in the paper reaches <strong>61.00%</strong>. The baselines use different models, prompts, and resources.</p>
+    <h3>Generalization</h3>
+    <p>PROVE with the 27B repair model improves execution accuracy across all five Spider-family datasets and all three BIRD Mini-Dev dialects. The 9B and 14B models improve Spider-family results and reduce accuracy on the BIRD dialects.</p>
+    <figure class="artwork"><a href="assets/generalization.png"><img src="assets/generalization.png" alt="Execution accuracy for three repair models across five Spider-family datasets and three BIRD Mini-Dev dialects." loading="lazy"></a></figure>
+    <details>
+      <summary>Evidence, call budgets, and the SalesFlow cases</summary>
+      <p>Removing on-demand probes lowers execution accuracy on both main benchmarks. Raising call limits does not consistently improve it. In two offline SalesFlow cases, PROVE corrected a missed cancellation filter and a query that counted customers instead of appointments.</p>
+      <p class="links"><a href="https://github.com/chery-nextai/PROVE#results">Full results and ablations</a><a href="https://github.com/chery-nextai/PROVE/tree/main/experiments">Experiment guides</a></p>
+    </details>
+  </section>
+
+  <section id="citation" class="wrap section citation" aria-labelledby="citation-title">
+    <div class="section-heading"><h2 id="citation-title">Citation</h2><button id="copy-citation" class="button" type="button">Copy BibTeX</button></div>
+    <pre><code id="bibtex">@unpublished{xu2026prove,
+  title={PROVE: Progressive Repair of Text-to-SQL with On-Demand, Verifiable Evidence},
+  author={Xu, Weifeng and Fan, Shiqi and Liu, Hai and Yi, Hanling and Zhang, Changwang and Dai, Chuang},
+  year={2026},
+  note={Manuscript}
+}</code></pre>
+    <p id="copy-status" aria-live="polite"></p>
+  </section>
+</main>
+<footer class="wrap footer"><a href="#top">PROVE</a><a href="https://github.com/chery-nextai/PROVE">Code and experiment guides</a></footer>
+</body>
+</html>
