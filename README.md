@@ -25,7 +25,7 @@ The narrated overview follows the paper from motivation to method, Chery-SQL, pe
 | [Abstract](https://simon-xu-dev.github.io/prove-project/#abstract) | The paper’s abstract |
 | [Motivation case](https://simon-xu-dev.github.io/prove-project/#overview) | The overview embeds the missing-students demo to show why both join and count need repair |
 | [Method](https://simon-xu-dev.github.io/prove-project/#method) | Task Grounding, Progressive Evidence-Guided Proposal, and SQL Proposal Review |
-| [Chery-SQL](https://simon-xu-dev.github.io/prove-project/#chery-sql) | Anonymous model review followed by human decisions on gold SQL |
+| [Chery-SQL](https://simon-xu-dev.github.io/prove-project/#chery-sql) | Anonymous model review and human decisions on gold SQL. [Compare with official gold](https://github.com/chery-nextai/PROVE#chery-sql-changes-across-eight-datasets) |
 | [Results](https://simon-xu-dev.github.io/prove-project/#results) | Comparisons, transfer across benchmarks, and model-scale limitations |
 | [SalesFlow](https://simon-xu-dev.github.io/prove-project/#salesflow) | Repair interface and two offline business-query cases |
 
